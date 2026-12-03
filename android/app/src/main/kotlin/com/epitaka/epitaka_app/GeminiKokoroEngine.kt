@@ -49,17 +49,18 @@ class GeminiKokoroEngine(private val context: Context) {
 
     
     
+    
     fun initKokoroIfNeeded(): Boolean {
         if (kokoroTts != null) return true
         try {
-            val modelDir = File(context.filesDir, "kokoro")
-            if (!File(modelDir, "model.int8.onnx").exists() || !File(modelDir, "espeak-ng-data/phontab").exists()) {
-                Log.i("TTS", "Copying Kokoro models to phone storage (First time only)...")
+            val modelDir = java.io.File(context.filesDir, "kokoro")
+            if (!java.io.File(modelDir, "model.int8.onnx").exists() || !java.io.File(modelDir, "espeak-ng-data/phontab").exists()) {
+                android.util.Log.i("TTS", "Copying Kokoro models to phone storage (First time only)...")
                 copyAssets("kokoro", modelDir.absolutePath)
             }
-            val config = OfflineTtsConfig(
-                model = OfflineTtsModelConfig(
-                    kokoro = OfflineTtsKokoroModelConfig(
+            val config = com.k2fsa.sherpa.onnx.OfflineTtsConfig(
+                model = com.k2fsa.sherpa.onnx.OfflineTtsModelConfig(
+                    kokoro = com.k2fsa.sherpa.onnx.OfflineTtsKokoroModelConfig(
                         model = "${modelDir.absolutePath}/model.int8.onnx",
                         voices = "${modelDir.absolutePath}/voices.bin",
                         tokens = "${modelDir.absolutePath}/tokens.txt",
@@ -72,12 +73,11 @@ class GeminiKokoroEngine(private val context: Context) {
                     provider = "cpu"
                 )
             )
-            // Use real file paths directly (no context.assets!)
-            val am = context.assets
-            kokoroTts = OfflineTts(am, config)
+            // MUST pass assetManager = null to read from absolute file paths!
+            kokoroTts = com.k2fsa.sherpa.onnx.OfflineTts(assetManager = null, config = config)
             return true
         } catch (e: Exception) {
-            Log.e("TTS", "Kokoro Init failed: ${e.message}")
+            android.util.Log.e("TTS", "Kokoro Init failed: ${e.message}")
             return false
         }
     }
@@ -95,13 +95,13 @@ class GeminiKokoroEngine(private val context: Context) {
         if (!isDir) {
             try {
                 assets.open(path).use { ins ->
-                    File(outPath).outputStream().use { outs -> ins.copyTo(outs) }
+                    java.io.File(outPath).outputStream().use { outs -> ins.copyTo(outs) }
                 }
             } catch (e: Exception) {
-                Log.e("TTS", "Asset copy fail: $path")
+                android.util.Log.e("TTS", "Asset copy fail: $path")
             }
         } else {
-            File(outPath).mkdirs()
+            java.io.File(outPath).mkdirs()
             val files = assets.list(path) ?: emptyArray()
             for (file in files) {
                 copyAssets("$path/$file", "$outPath/$file")
