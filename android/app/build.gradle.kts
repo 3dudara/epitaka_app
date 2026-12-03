@@ -26,6 +26,10 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
+    androidResources {
+        noCompress += listOf("onnx", "bin", "txt")
+    }
+
     defaultConfig {
         applicationId = "com.dn.epitaka"
         // 26 (Android 8.0) is required by the ML Kit GenAI Text-to-Speech SDK

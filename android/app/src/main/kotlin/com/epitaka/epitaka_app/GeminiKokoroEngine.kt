@@ -47,50 +47,30 @@ class GeminiKokoroEngine(private val context: Context) {
         activeTrack = null
     }
 
+    
     fun initKokoroIfNeeded(): Boolean {
         if (kokoroTts != null) return true
         try {
-            val modelDir = File(context.filesDir, "kokoro")
-            if (!modelDir.exists() || !File(modelDir, "model.int8.onnx").exists()) {
-                Log.i("TTS", "Copying Kokoro models from assets...")
-                copyAssets("kokoro", modelDir.absolutePath)
-            }
             val config = OfflineTtsConfig(
                 model = OfflineTtsModelConfig(
                     kokoro = OfflineTtsKokoroModelConfig(
-                        model = "${modelDir.absolutePath}/model.int8.onnx",
-                        voices = "${modelDir.absolutePath}/voices.bin",
-                        tokens = "${modelDir.absolutePath}/tokens.txt",
-                        lexicon = "${modelDir.absolutePath}/lexicon.us.txt",
-                        dataDir = "${modelDir.absolutePath}/espeak-ng-data",
-                        lengthScale = 1.0f,
-                        
-                        
+                        model = "kokoro/model.int8.onnx",
+                        voices = "kokoro/voices.bin",
+                        tokens = "kokoro/tokens.txt",
+                        lexicon = "kokoro/lexicon.us.txt",
+                        dataDir = "kokoro/espeak-ng-data",
+                        lengthScale = 1.0f
                     ),
                     numThreads = 2,
                     debug = false,
                     provider = "cpu"
                 )
             )
-            val am = context.assets
-            kokoroTts = OfflineTts(am, config)
+            kokoroTts = OfflineTts(context.assets, config)
             return true
         } catch (e: Exception) {
             Log.e("TTS", "Kokoro Init failed: ${e.message}")
             return false
-        }
-    }
-
-    private fun copyAssets(path: String, outPath: String) {
-        val assets = context.assets
-        val files = assets.list(path)
-        if (files.isNullOrEmpty()) {
-            assets.open(path).use { ins ->
-                File(outPath).outputStream().use { outs -> ins.copyTo(outs) }
-            }
-        } else {
-            File(outPath).mkdirs()
-            for (file in files) copyAssets("$path/$file", "$outPath/$file")
         }
     }
 
