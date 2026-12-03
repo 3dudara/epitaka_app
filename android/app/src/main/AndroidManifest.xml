@@ -168,6 +168,7 @@
                 <action android:name="android.intent.action.MEDIA_BUTTON" />
             </intent-filter>
         </receiver>
+        <activity android:name=".EpitakaTtsSettingsActivity" android:label="Gemini &amp; Kokoro Settings" android:theme="@style/Theme.AppCompat.DayNight.Dialog" />
     </application>
     <!-- Required to query activities that can process text, see:
          https://developer.android.com/training/package-visibility and

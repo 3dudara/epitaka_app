@@ -579,7 +579,7 @@ class AppLocalizations {
     'Your device\'s installed Text-to-Speech engine. Works offline in every '
     'language that has a voice installed.',
   );
-  String get ttsEngineGenAi => _t('Google GenAI voice');
+  String get ttsEngineGenAi => _t('Gemini 3.8 + Kokoro (Offline)');
   String get ttsEngineGenAiDesc => _t(
     'Natural on-device voice from Google ML Kit. Android only, and only on '
     'supported Pixel/Galaxy devices and languages — otherwise the device '

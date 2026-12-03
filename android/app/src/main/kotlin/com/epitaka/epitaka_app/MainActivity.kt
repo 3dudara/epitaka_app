@@ -114,7 +114,7 @@ class MainActivity : FlutterActivity() {
                             // There is no public Settings.ACTION_TTS_SETTINGS
                             // constant in the Android SDK — the Settings app
                             // registers this action string directly.
-                            startActivity(Intent("com.android.settings.TTS_SETTINGS"))
+                            startActivity(Intent(this@MainActivity, EpitakaTtsSettingsActivity::class.java))
                             result.success(true)
                         } catch (e: Exception) {
                             result.error("LAUNCH_FAILED", e.message, null)

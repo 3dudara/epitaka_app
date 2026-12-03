@@ -95,6 +95,7 @@ dependencies {
     // — see android/settings.gradle.kts.
     implementation("com.google.mlkit:genai-text-to-speech:1.0.0-alpha1")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
+    implementation(files("libs/sherpa-onnx-static-link-onnxruntime-2.0.3.aar"))
 }
 
 kotlin {

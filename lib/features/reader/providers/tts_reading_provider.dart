@@ -547,7 +547,7 @@ class TtsReadingNotifier extends StateNotifier<TtsReadingState> {
     // Google Translate) report none, so keep one-line units there.
     final backend = _ref.read(settingsProvider).ttsBackend;
     final hasWordProgress =
-        backend == TtsBackend.system && !NativeSpeechService.isSupported;
+        (backend == TtsBackend.system || backend == TtsBackend.genai) && !NativeSpeechService.isSupported;
     if (!hasWordProgress) {
       return [
         for (var i = 0; i < lines.length; i++)
