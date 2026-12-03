@@ -73,7 +73,8 @@ class GeminiKokoroEngine(private val context: Context) {
                 )
             )
             // Use real file paths directly (no context.assets!)
-            kokoroTts = OfflineTts(config)
+            val am = context.assets
+            kokoroTts = OfflineTts(am, config)
             return true
         } catch (e: Exception) {
             Log.e("TTS", "Kokoro Init failed: ${e.message}")
