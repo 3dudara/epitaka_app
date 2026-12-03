@@ -48,17 +48,23 @@ class GeminiKokoroEngine(private val context: Context) {
     }
 
     
+    
     fun initKokoroIfNeeded(): Boolean {
         if (kokoroTts != null) return true
         try {
+            val modelDir = File(context.filesDir, "kokoro")
+            if (!File(modelDir, "model.int8.onnx").exists() || !File(modelDir, "espeak-ng-data/phontab").exists()) {
+                Log.i("TTS", "Copying Kokoro models to phone storage (First time only)...")
+                copyAssets("kokoro", modelDir.absolutePath)
+            }
             val config = OfflineTtsConfig(
                 model = OfflineTtsModelConfig(
                     kokoro = OfflineTtsKokoroModelConfig(
-                        model = "kokoro/model.int8.onnx",
-                        voices = "kokoro/voices.bin",
-                        tokens = "kokoro/tokens.txt",
-                        lexicon = "kokoro/lexicon.us.txt",
-                        dataDir = "kokoro/espeak-ng-data",
+                        model = "${modelDir.absolutePath}/model.int8.onnx",
+                        voices = "${modelDir.absolutePath}/voices.bin",
+                        tokens = "${modelDir.absolutePath}/tokens.txt",
+                        lexicon = "${modelDir.absolutePath}/lexicon.us.txt",
+                        dataDir = "${modelDir.absolutePath}/espeak-ng-data",
                         lengthScale = 1.0f
                     ),
                     numThreads = 2,
@@ -66,11 +72,39 @@ class GeminiKokoroEngine(private val context: Context) {
                     provider = "cpu"
                 )
             )
-            kokoroTts = OfflineTts(context.assets, config)
+            // Use real file paths directly (no context.assets!)
+            kokoroTts = OfflineTts(config)
             return true
         } catch (e: Exception) {
             Log.e("TTS", "Kokoro Init failed: ${e.message}")
             return false
+        }
+    }
+
+    private fun copyAssets(path: String, outPath: String) {
+        val assets = context.assets
+        var isDir = false
+        try {
+            val files = assets.list(path)
+            isDir = !files.isNullOrEmpty()
+        } catch (e: Exception) {
+            isDir = false
+        }
+        
+        if (!isDir) {
+            try {
+                assets.open(path).use { ins ->
+                    File(outPath).outputStream().use { outs -> ins.copyTo(outs) }
+                }
+            } catch (e: Exception) {
+                Log.e("TTS", "Asset copy fail: $path")
+            }
+        } else {
+            File(outPath).mkdirs()
+            val files = assets.list(path) ?: emptyArray()
+            for (file in files) {
+                copyAssets("$path/$file", "$outPath/$file")
+            }
         }
     }
 
@@ -79,9 +113,13 @@ class GeminiKokoroEngine(private val context: Context) {
         cancelled.set(false)
         thread {
             try {
-                if (!initKokoroIfNeeded()) { cb.onError("Offline Model not ready"); return@thread }
+                if (!initKokoroIfNeeded()) { cb.onError("Kokoro Model not ready"); return@thread }
                 // sid 30 = bm_george (Deep Male)
                 val audio = kokoroTts!!.generate(text, sid = 30, speed = speed)
+                if (audio == null || audio.samples.isEmpty()) {
+                    cb.onError("Kokoro generated empty audio!")
+                    return@thread
+                }
                 val pcm = floatArrayToPcm16(audio.samples)
                 if (cancelled.get()) return@thread
                 playPcm(pcm, audio.sampleRate, cb)
