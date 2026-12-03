@@ -13,7 +13,7 @@ class EpitakaTtsSettingsActivity : AppCompatActivity() {
         val sv = ScrollView(this)
         val layout = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            padding = 40
+            setPadding(40, 40, 40, 40)
         }
         
         val title = TextView(this).apply { 

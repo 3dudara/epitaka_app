@@ -64,15 +64,16 @@ class GeminiKokoroEngine(private val context: Context) {
                         lexicon = "${modelDir.absolutePath}/lexicon.us.txt",
                         dataDir = "${modelDir.absolutePath}/espeak-ng-data",
                         lengthScale = 1.0f,
-                        noiseScale = 0.333f,
-                        noiseScaleW = 0.333f
+                        
+                        
                     ),
                     numThreads = 2,
                     debug = false,
                     provider = "cpu"
                 )
             )
-            kokoroTts = OfflineTts(config)
+            val am = context.assets
+            kokoroTts = OfflineTts(am, config)
             return true
         } catch (e: Exception) {
             Log.e("TTS", "Kokoro Init failed: ${e.message}")
@@ -202,7 +203,7 @@ class GeminiKokoroEngine(private val context: Context) {
         val dlThread = thread {
             try {
                 InputStreamReader(conn.inputStream, StandardCharsets.UTF_8).buffered().use { br ->
-                    var line: String?
+                    var line: String? = null
                     while (!cancelled.get() && br.readLine().also { line = it } != null) {
                         if (!line!!.startsWith("data:")) continue
                         val raw = line!!.substring(5).trim()

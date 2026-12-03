@@ -7,6 +7,8 @@ import android.content.pm.ResolveInfo
 import android.os.Build
 import android.util.Log
 import io.flutter.embedding.android.FlutterActivity
+import com.epitaka.epitaka_app.EpitakaTtsSettingsActivity
+import com.epitaka.epitaka_app.GenAiTtsHandler
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.embedding.engine.FlutterEngineCache
 import io.flutter.plugin.common.MethodChannel
